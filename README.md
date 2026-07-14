@@ -47,8 +47,8 @@ Jika Anda ingin melakukan pengembangan lebih lanjut atau *build* ulang aplikasi 
 
 ### Clone Repositori
 ```bash
-git clone [https://github.com/username/poultryscan-apk.git](https://github.com/username/poultryscan-apk.git)
-cd poultryscan-apk
+git clone [https://github.com/LegendDK/PoultryScanV2-FrontEnd.git](https://github.com/LegendDK/PoultryScanV2-FrontEnd.git)
+cd PoultryScanV2-FrontEnd
 ```[cite: 1, 2]
 
 ### Menjalankan Aplikasi di Mode Development
