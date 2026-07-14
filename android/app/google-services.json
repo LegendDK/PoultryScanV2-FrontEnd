@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "649602712883",
+    "project_id": "poultrayscan",
+    "storage_bucket": "poultrayscan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:649602712883:android:75fa5604dd1c4ab6c26a46",
+        "android_client_info": {
+          "package_name": "com.example.poultryscan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwzAQc89pOQwudGs4QhAkKv72abEwH-4A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
