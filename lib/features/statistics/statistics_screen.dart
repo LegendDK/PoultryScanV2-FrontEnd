@@ -67,6 +67,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
       appBar: AppBar(
         centerTitle: true,
         elevation: 0,
+        backgroundColor: Colors.transparent,
         title: const Text(
           "Statistik",
           style: TextStyle(fontWeight: FontWeight.bold),
@@ -147,7 +148,7 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
                     history: history,
                   ).animate(delay: 800.ms).fade().slideY(begin: .3),
 
-                  const SizedBox(height: 80),
+                  const SizedBox(height: 120),
                 ],
               ),
             ),

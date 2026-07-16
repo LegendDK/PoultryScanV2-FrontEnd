@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/history_provider.dart';
+import '../../providers/weather_provider.dart';
 import '../camera/camera_screen.dart';
 import 'widgets/ai_status_card.dart';
 import 'widgets/daily_tip_card.dart';
@@ -27,6 +28,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     Future.microtask(() {
       context.read<HistoryProvider>().loadHistory();
+      context.read<WeatherProvider>().loadWeather();
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -46,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           await context.read<HistoryProvider>().refresh();
+          await context.read<WeatherProvider>().loadWeather();
         },
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -58,11 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
               Consumer<HistoryProvider>(
                 builder: (context, provider, _) {
                   return TodaySummary(
-                    total: provider.totalScan,
+                    total: provider.totalScanToday,
 
-                    healthy: provider.healthyCount,
+                    healthy: provider.healthyCountToday,
 
-                    disease: provider.sickCount,
+                    disease: provider.sickCountToday,
                   );
                 },
               ),
@@ -71,25 +74,42 @@ class _HomeScreenState extends State<HomeScreen> {
 
               Consumer<HistoryProvider>(
                 builder: (context, provider, _) {
-                  return WeeklyOverview(data: provider.getWeeklyScan());
+
+                  print(provider.getWeeklyScan());
+
+                  return WeeklyOverview(
+                    data: provider.getWeeklyScan(),
+                  );
                 },
               ),
 
               const SizedBox(height: 26),
 
-              const AIStatusCard(
+              AIStatusCard(
                 online: true,
 
-                model: "PoultryScan AI v2.4.1",
+                model: "v2.4.1",
 
-                accuracy: 96.3,
+                accuracy: 91,
 
                 lastUpdate: "Today",
               ),
 
               const SizedBox(height: 26),
 
-              const FarmConditionsCard(),
+              Consumer<WeatherProvider>(
+                builder: (_, provider, __) {
+                  if (provider.loading || provider.weather == null) {
+                    return const FarmConditionsCard.loading();
+                  }
+
+                  return FarmConditionsCard(
+                    temperature: provider.weather!.temperature,
+                    humidity: provider.weather!.humidity,
+                    windSpeed: provider.weather!.windSpeed,
+                  );
+                },
+              ),
 
               const SizedBox(height: 26),
 
@@ -99,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
               const DailyTipCard(),
 
-              const SizedBox(height: 40),
+              const SizedBox(height: 120),
             ],
           ),
         ),

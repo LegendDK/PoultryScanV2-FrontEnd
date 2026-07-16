@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shimmer/shimmer.dart';
 
 class FarmConditionsCard extends StatelessWidget {
   final double temperature;
@@ -8,13 +9,20 @@ class FarmConditionsCard extends StatelessWidget {
 
   const FarmConditionsCard({
     super.key,
-    this.temperature = 28,
-    this.humidity = 65,
-    this.windSpeed = 12,
+    required this.temperature,
+    required this.humidity,
+    required this.windSpeed,
   });
+
+  const FarmConditionsCard.loading({super.key})
+      : temperature = 0,
+        humidity = 0,
+        windSpeed = 0;
 
   @override
   Widget build(BuildContext context) {
+    final bool isLoading = temperature == 0 && humidity == 0 && windSpeed == 0;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
       padding: const EdgeInsets.all(22),
@@ -40,13 +48,12 @@ class FarmConditionsCard extends StatelessWidget {
               color: const Color(0xff1F2937),
             ),
           ),
-
           const SizedBox(height: 18),
-
           Row(
             children: [
               Expanded(
                 child: _ConditionItem(
+                  isLoading: isLoading,
                   background: const Color(0xffFFF7ED),
                   iconColor: const Color(0xffF97316),
                   icon: Icons.thermostat_rounded,
@@ -54,11 +61,10 @@ class FarmConditionsCard extends StatelessWidget {
                   label: "Temp",
                 ),
               ),
-
               const SizedBox(width: 14),
-
               Expanded(
                 child: _ConditionItem(
+                  isLoading: isLoading,
                   background: const Color(0xffEFF6FF),
                   iconColor: const Color(0xff3B82F6),
                   icon: Icons.water_drop_outlined,
@@ -66,11 +72,10 @@ class FarmConditionsCard extends StatelessWidget {
                   label: "Humidity",
                 ),
               ),
-
               const SizedBox(width: 14),
-
               Expanded(
                 child: _ConditionItem(
+                  isLoading: isLoading,
                   background: const Color(0xffF9FAFB),
                   iconColor: const Color(0xff6B7280),
                   icon: Icons.air,
@@ -87,6 +92,7 @@ class FarmConditionsCard extends StatelessWidget {
 }
 
 class _ConditionItem extends StatelessWidget {
+  final bool isLoading;
   final Color background;
   final Color iconColor;
   final IconData icon;
@@ -94,6 +100,7 @@ class _ConditionItem extends StatelessWidget {
   final String label;
 
   const _ConditionItem({
+    required this.isLoading,
     required this.background,
     required this.iconColor,
     required this.icon,
@@ -103,6 +110,20 @@ class _ConditionItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (isLoading) {
+      return Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: Container(
+          height: 138,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+          ),
+        ),
+      );
+    }
+
     return Container(
       height: 138,
       decoration: BoxDecoration(
@@ -121,9 +142,7 @@ class _ConditionItem extends StatelessWidget {
               size: 22,
             ),
           ),
-
           const SizedBox(height: 14),
-
           Text(
             value,
             style: GoogleFonts.poppins(
@@ -132,9 +151,7 @@ class _ConditionItem extends StatelessWidget {
               color: const Color(0xff1F2937),
             ),
           ),
-
           const SizedBox(height: 6),
-
           Text(
             label,
             style: GoogleFonts.poppins(

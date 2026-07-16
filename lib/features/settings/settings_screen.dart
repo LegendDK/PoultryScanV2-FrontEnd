@@ -186,6 +186,8 @@ class SettingsScreen extends StatelessWidget {
               subtitle: "Sign out from PoultryScan",
               onTap: () => _logout(context),
             ),
+
+            const SizedBox(height: 100),
           ],
         ),
       ),

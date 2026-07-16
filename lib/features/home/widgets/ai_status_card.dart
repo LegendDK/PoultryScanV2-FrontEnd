@@ -3,11 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 class AIStatusCard extends StatelessWidget {
   final bool online;
-
   final String model;
-
   final double accuracy;
-
   final String lastUpdate;
 
   const AIStatusCard({
@@ -20,135 +17,80 @@ class AIStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Exact green from common modern UI palettes or matching the screenshot
+    final backgroundColor = online ? const Color(0xff43936C) : const Color(0xffE25C5C);
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 24),
-
-      padding: const EdgeInsets.all(22),
-
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 26),
       decoration: BoxDecoration(
-        color: Colors.white,
-
-        borderRadius: BorderRadius.circular(28),
-
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(35),
       ),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            "AI Model Status",
-            style: GoogleFonts.poppins(
-              fontWeight: FontWeight.bold,
-              fontSize: 20,
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.circle,
+                      size: 8,
+                      color: Colors.white,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      "AI Status",
+                      style: GoogleFonts.poppins(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  online ? "Model Online" : "Model Offline",
+                  style: GoogleFonts.poppins(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  "$model · ${accuracy.toStringAsFixed(0)}% Accuracy",
+                  style: GoogleFonts.poppins(
+                    color: Colors.white.withOpacity(0.7),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ],
             ),
           ),
-
-          const SizedBox(height: 22),
-
-          Row(
-            children: [
-              Container(
-                width: 14,
-                height: 14,
-
-                decoration: BoxDecoration(
-                  color: online
-                      ? Colors.green
-                      : Colors.red,
-
-                  shape: BoxShape.circle,
-                ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Text(
-                online
-                    ? "Online"
-                    : "Offline",
-                style: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 15,
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 25),
-
-          Row(
-            children: [
-              Expanded(
-                child: _Info(
-                  title: "Model",
-                  value: model,
-                ),
-              ),
-
-              Expanded(
-                child: _Info(
-                  title: "Accuracy",
-                  value: "${accuracy.toStringAsFixed(1)}%",
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 18),
-
-          _Info(
-            title: "Last Updated",
-            value: lastUpdate,
+          const SizedBox(width: 10),
+          Container(
+            width: 70,
+            height: 70,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: const Icon(
+              Icons.memory,
+              color: Colors.white,
+              size: 38,
+            ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Info extends StatelessWidget {
-  final String title;
-
-  final String value;
-
-  const _Info({
-    required this.title,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment:
-      CrossAxisAlignment.start,
-
-      children: [
-        Text(
-          title,
-          style: GoogleFonts.poppins(
-            color: Colors.grey,
-            fontSize: 12,
-          ),
-        ),
-
-        const SizedBox(height: 4),
-
-        Text(
-          value,
-          style: GoogleFonts.poppins(
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-      ],
     );
   }
 }

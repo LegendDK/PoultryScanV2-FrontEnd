@@ -28,6 +28,7 @@ class HistoryModel {
   });
 
   factory HistoryModel.fromJson(Map<String, dynamic> json) {
+
     return HistoryModel(
       id: json["id"],
       label: json["label"],
@@ -38,9 +39,9 @@ class HistoryModel {
       severity: json["severity"],
       modelVersion: json["model_version"],
       processingTime: (json["processing_time"] as num).toDouble(),
-      createdAt: DateTime.tryParse(
-        json["created_at"].toString().replaceAll(" GMT", "Z"),
-      ) ?? DateTime.now(),
+      createdAt: DateTime.parse(
+        json["created_at"].toString(),
+      ),
       address: json["address"] ?? "-",
     );
   }

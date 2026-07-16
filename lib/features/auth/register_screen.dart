@@ -36,9 +36,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     nameController.dispose();
-    // farmController.dispose();
     emailController.dispose();
     passwordController.dispose();
+    confirmPasswordController.dispose();
     super.dispose();
   }
 
@@ -52,16 +52,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text("Please agree to Terms of Service."),
-        ),
-      );
-      return;
-    }
-
-    // Password minimal
-    if (passwordController.text.length < 8) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text("Password minimal 8 karakter."),
         ),
       );
       return;
@@ -92,8 +82,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() {
       loading = false;
     });
-
-    if (!mounted) return;
 
     if (success) {
 

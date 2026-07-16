@@ -12,6 +12,37 @@ class HistoryProvider extends ChangeNotifier {
 
   int get totalScan => _history.length;
 
+  int get totalScanToday {
+    final now = DateTime.now();
+    return _history.where((e) {
+      return e.createdAt.year == now.year &&
+          e.createdAt.month == now.month &&
+          e.createdAt.day == now.day;
+    }).length;
+  }
+
+  int get healthyCountToday {
+    final now = DateTime.now();
+    return _history.where((e) {
+      final isToday =
+          e.createdAt.year == now.year &&
+          e.createdAt.month == now.month &&
+          e.createdAt.day == now.day;
+      return isToday && e.label.toLowerCase() == "healthy";
+    }).length;
+  }
+
+  int get sickCountToday {
+    final now = DateTime.now();
+    return _history.where((e) {
+      final isToday =
+          e.createdAt.year == now.year &&
+          e.createdAt.month == now.month &&
+          e.createdAt.day == now.day;
+      return isToday && e.label.toLowerCase() != "healthy";
+    }).length;
+  }
+
   int get healthyCount =>
       _history.where((e) => e.label.toLowerCase() == "healthy").length;
 
@@ -32,8 +63,6 @@ class HistoryProvider extends ChangeNotifier {
 
     try {
       final result = await _service.getHistory();
-
-      print("HISTORY RESULT: $result"); // 🔥 DEBUG
 
       _history = result;
     } catch (e) {
@@ -81,20 +110,66 @@ class HistoryProvider extends ChangeNotifier {
   }
 
   List<int> getWeeklyScan() {
+    final result = List<int>.filled(7, 0);
+
     final now = DateTime.now();
 
-    List<int> result = List.filled(7, 0);
+    // Hilangkan jam-menit-detik
+    final today = DateTime(now.year, now.month, now.day);
 
     for (final item in history) {
-      final diff = now.difference(item.createdAt).inDays;
+      final date = DateTime(
+        item.createdAt.year,
+        item.createdAt.month,
+        item.createdAt.day,
+      );
 
+      final diff = today.difference(date).inDays;
+
+      // hanya 7 hari terakhir
       if (diff >= 0 && diff < 7) {
-        final index = 6 - diff;
-
-        result[index]++;
+        result[6 - diff]++;
       }
     }
 
     return result;
+  }
+
+  Map<String, List<HistoryModel>> groupHistory(List<HistoryModel> histories) {
+    final Map<String, List<HistoryModel>> grouped = {};
+
+    final now = DateTime.now();
+
+    final today = DateTime(now.year, now.month, now.day);
+
+    final yesterday = today.subtract(const Duration(days: 1));
+
+    for (final history in histories) {
+      final date = DateTime(
+        history.createdAt.year,
+        history.createdAt.month,
+        history.createdAt.day,
+      );
+
+      String section;
+
+      if (date.year == today.year &&
+          date.month == today.month &&
+          date.day == today.day) {
+        section = "Today";
+      } else if (date.year == yesterday.year &&
+          date.month == yesterday.month &&
+          date.day == yesterday.day) {
+        section = "Yesterday";
+      } else {
+        section = "Older";
+      }
+
+      grouped.putIfAbsent(section, () => []);
+
+      grouped[section]!.add(history);
+    }
+
+    return grouped;
   }
 }

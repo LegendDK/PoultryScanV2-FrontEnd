@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:poultryscan/features/home/home_screen.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,6 +8,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/onboarding_service.dart';
 import '../../services/pending_auth_service.dart';
+import '../main_navigation.dart';
 import '../auth/otp_screen.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../auth/login_screen.dart';
@@ -29,32 +29,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initialize() async {
-
-    await Future.delayed(const Duration(seconds: 5));
+    await Future.delayed(const Duration(seconds: 3));
 
     if (!mounted) return;
-
-    final onboarding = OnboardingService();
-
-    final completed = await onboarding.isCompleted();
-
-    if (!completed) {
-
-      Navigator.pushReplacement(
-
-        context,
-
-        MaterialPageRoute(
-
-          builder: (_) => const OnboardingScreen(),
-
-        ),
-
-      );
-
-      return;
-
-    }
 
     final auth = context.read<AuthProvider>();
 
@@ -62,45 +39,57 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
+    // Sudah login
     if (logged) {
-
-      // TODO:
-      // Ganti dengan DashboardScreen/HomeScreen milikmu
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (_) => const HomeScreen(),
+          builder: (_) => const MainNavigation(),
         ),
       );
-
       return;
     }
 
+    // Ada OTP yang belum selesai?
     final pending = await PendingAuthService.get();
 
     if (pending != null) {
-
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => OtpScreen(
             email: pending["email"],
-            isRegister:
-            pending["purpose"] == "REGISTER",
+            isRegister: pending["purpose"] == "REGISTER",
           ),
         ),
       );
-
       return;
     }
 
+    // Cek onboarding
+    final onboarding = OnboardingService();
+
+    final completed = await onboarding.isCompleted();
+
+    if (!mounted) return;
+
+    if (!completed) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => const OnboardingScreen(),
+        ),
+      );
+      return;
+    }
+
+    // Default
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => const LoginScreen(),
       ),
     );
-
   }
 
   @override
@@ -115,19 +104,6 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Container(
               width: 230,
               height: 230,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(.05),
-              ),
-            ),
-          ),
-
-          Positioned(
-            bottom: -120,
-            left: -90,
-            child: Container(
-              width: 250,
-              height: 250,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white.withOpacity(.05),
@@ -231,11 +207,13 @@ class _AnimatedDots extends StatefulWidget {
 class _AnimatedDotsState extends State<_AnimatedDots> {
   int active = 0;
 
+  late Timer timer;
+
   @override
   void initState() {
     super.initState();
 
-    Timer.periodic(
+    timer = Timer.periodic(
       const Duration(milliseconds: 350),
           (timer) {
         if (!mounted) {
@@ -248,6 +226,12 @@ class _AnimatedDotsState extends State<_AnimatedDots> {
         });
       },
     );
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
   }
 
   @override

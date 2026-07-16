@@ -7,6 +7,7 @@ import 'features/splash/splash_screen.dart';
 import 'providers/prediction_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/navigation_provider.dart';
+import 'providers/weather_provider.dart';
 
 class PoultryScanApp extends StatelessWidget {
   const PoultryScanApp({super.key});
@@ -30,6 +31,10 @@ class PoultryScanApp extends StatelessWidget {
 
         ChangeNotifierProvider(
           create: (_) => NavigationProvider(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (_) => WeatherProvider(),
         ),
 
       ],

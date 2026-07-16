@@ -93,7 +93,7 @@ class CustomBottomNav extends StatelessWidget {
             width: 48,
             height: 48,
             decoration: const BoxDecoration(
-              color: Color(0xff00C853),
+              color: Color(0xff2e7d5a),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -124,14 +124,14 @@ class CustomBottomNav extends StatelessWidget {
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               color: selected
-                  ? const Color(0xff00C853).withOpacity(.15)
+                  ? const Color(0xff2e7d5a).withOpacity(.15)
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(
               icon,
               color: selected
-                  ? const Color(0xff00C853)
+                  ? const Color(0xff2e7d5a)
                   : Colors.grey,
             ),
           ),
@@ -143,7 +143,7 @@ class CustomBottomNav extends StatelessWidget {
               fontWeight:
               selected ? FontWeight.w600 : FontWeight.w400,
               color: selected
-                  ? const Color(0xff00C853)
+                  ? const Color(0xff2e7d5a)
                   : Colors.grey,
             ),
           )

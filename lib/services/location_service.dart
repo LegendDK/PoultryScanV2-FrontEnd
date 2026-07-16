@@ -26,7 +26,7 @@ class LocationService {
 
   static Future<String> getAddress(Position position) async {
 
-    final places = await placemarkFromCoordinates(
+    final places = await Geocoding().placemarkFromCoordinates(
       position.latitude,
       position.longitude,
     );
