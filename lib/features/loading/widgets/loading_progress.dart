@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class LoadingProgress extends StatelessWidget {
 
@@ -22,17 +23,18 @@ class LoadingProgress extends StatelessWidget {
 
             Text(
               "Memproses gambar",
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 color: Colors.white70,
               ),
             ),
 
-            Spacer(),
+            const Spacer(),
 
             Text(
               "${(progress * 100).round()}%",
-              style: TextStyle(
+              style: GoogleFonts.poppins(
                 color: Colors.white,
+                fontWeight: FontWeight.bold,
               ),
             ),
 

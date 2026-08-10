@@ -1,19 +1,19 @@
 class GreetingHelper {
-  static String greeting() {
+  static String greeting({bool isEnglish = false}) {
     final hour = DateTime.now().hour;
 
     if (hour < 11) {
-      return "Selamat Pagi";
+      return isEnglish ? "Good Morning" : "Selamat Pagi";
     }
 
     if (hour < 15) {
-      return "Selamat Siang";
+      return isEnglish ? "Good Afternoon" : "Selamat Siang";
     }
 
     if (hour < 18) {
-      return "Selamat Sore";
+      return isEnglish ? "Good Evening" : "Selamat Sore";
     }
 
-    return "Selamat Malam";
+    return isEnglish ? "Good Night" : "Selamat Malam";
   }
 }

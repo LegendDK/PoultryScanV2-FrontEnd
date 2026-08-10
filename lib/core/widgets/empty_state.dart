@@ -19,17 +19,18 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-
             Icon(
               icon,
               size: 80,
-              color: Colors.green,
+              color: isDark ? const Color(0xff4CAF75) : Colors.green,
             ),
 
             const SizedBox(height: 24),
@@ -39,6 +40,7 @@ class EmptyState extends StatelessWidget {
               style: GoogleFonts.poppins(
                 fontSize: 22,
                 fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : Colors.black87,
               ),
             ),
 
@@ -48,17 +50,22 @@ class EmptyState extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
-                color: Colors.grey,
+                color: isDark ? Colors.white38 : Colors.grey,
               ),
             ),
 
             if (buttonText != null) ...[
-
               const SizedBox(height: 30),
-
               FilledButton(
                 onPressed: onPressed,
-                child: Text(buttonText!),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xff2E7D5A),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: Text(
+                  buttonText!,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ],
           ],

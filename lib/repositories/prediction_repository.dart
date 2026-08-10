@@ -1,87 +1,66 @@
-// import 'package:dio/dio.dart';
-//
-// import '../core/models/prediction.dart';
-//
-// import '../core/services/api_service.dart';
-//
-// class PredictionRepository {
-//
-//   final ApiService api = ApiService();
-//
-//   Future<PredictionModel> predict(
-//       String imagePath) async {
-//
-//     FormData formData = FormData.fromMap({
-//
-//       "image":
-//
-//       await MultipartFile.fromFile(imagePath)
-//
-//     });
-//
-//     final response = await api.dio.post(
-//
-//         "/predict",
-//
-//         data: formData
-//
-//     );
-//
-//     return PredictionModel.fromJson(
-//
-//         response.data["data"]
-//
-//     );
-//
-//   }
-//
-// }
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 
-import '../services/location_service.dart';
 import '../models/prediction.dart';
-
 import '../services/api_service.dart';
+import '../services/location_service.dart';
 
 class PredictionRepository {
-
   final ApiService api = ApiService();
 
-  Future<PredictionModel> predict(
+  Future<PredictionModel> predict(String imagePath) async {
+    Position? position;
+    String address = "Lokasi tidak tersedia";
 
-      String imagePath) async {
+    try {
+      position = await LocationService.getCurrentLocation();
+      address = await LocationService.getAddress(position);
+    } catch (e) {
+      debugPrint("Lokasi gagal diperoleh: $e");
+    }
 
-    final position = await LocationService.getCurrentLocation();
+    try {
+      FormData formData = FormData.fromMap({
+        "image": await MultipartFile.fromFile(imagePath),
+        "latitude": position?.latitude ?? 0.0,
+        "longitude": position?.longitude ?? 0.0,
+        "address": address,
+      });
 
-    final address = await LocationService.getAddress(position);
+      final response = await api.dio.post(
+        "/predict",
+        data: formData,
+      );
 
-    FormData formData = FormData.fromMap({
+      if (response.data != null) {
+        debugPrint(response.data.toString());
 
-      "image": await MultipartFile.fromFile(imagePath),
+        return PredictionModel.fromJson(response.data);
+      }
 
-      "latitude": position.latitude,
+      throw Exception("Format respons server tidak valid");
+    } on DioException catch (e) {
+      if (e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout) {
+        throw Exception("Server AI tidak merespons (Timeout).");
+      }
 
-      "longitude": position.longitude,
+      if (e.type == DioExceptionType.connectionError) {
+        throw Exception("Periksa koneksi internet atau server.");
+      }
+      
+      if (e.response?.statusCode == 404) {
+        throw Exception("Chicken feces not detected");
+      }
 
-      "address": address,
-
-    });
-
-    final response = await api.dio.post(
-
-      "/predict",
-
-      data: formData,
-
-    );
-
-    return PredictionModel.fromJson(
-
-        response.data["data"]
-
-    );
-
+      throw Exception(
+          e.response?.data["message"] ??
+              e.message ??
+              "Terjadi kesalahan pada server."
+      );
+    } catch (e) {
+      throw Exception("Terjadi kesalahan sistem: $e");
+    }
   }
-
 }

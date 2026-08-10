@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/utils/validator.dart';
+import '../../../../providers/language_provider.dart';
 
 class LoginForm extends StatelessWidget {
   final TextEditingController emailController;
@@ -25,6 +27,8 @@ class LoginForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       margin: const EdgeInsets.only(
         left: 20,
@@ -48,7 +52,7 @@ class LoginForm extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              "EMAIL ADDRESS",
+              lp.translate("ALAMAT EMAIL", "EMAIL ADDRESS"),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.grey,
@@ -63,8 +67,10 @@ class LoginForm extends StatelessWidget {
           TextFormField(
             controller: emailController,
             validator: Validator.email,
+            maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
+              counterText: "",
               hintText: "your@email.com",
               prefixIcon: const Icon(Icons.mail_outline),
               filled: true,
@@ -81,7 +87,7 @@ class LoginForm extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: Text(
-              "PASSWORD",
+              lp.translate("KATA SANDI", "PASSWORD"),
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
                 color: Colors.grey,
@@ -96,8 +102,10 @@ class LoginForm extends StatelessWidget {
           TextFormField(
             controller: passwordController,
             validator: Validator.password,
+            maxLength: 128,
             obscureText: obscureText,
             decoration: InputDecoration(
+              counterText: "",
               hintText: "••••••••",
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
@@ -121,9 +129,9 @@ class LoginForm extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: onForgotPassword,
-              child: const Text(
-                "Forgot Password?",
-                style: TextStyle(
+              child: Text(
+                lp.translate("Lupa Kata Sandi?", "Forgot Password?"),
+                style: const TextStyle(
                   color: Color(0xff2E7D5A),
                   fontWeight: FontWeight.w600,
                 ),
@@ -156,7 +164,7 @@ class LoginForm extends StatelessWidget {
                 ),
               )
                   : Text(
-                "Sign In",
+                lp.translate("Masuk", "Login"),
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

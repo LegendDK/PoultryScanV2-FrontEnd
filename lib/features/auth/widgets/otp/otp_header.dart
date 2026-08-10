@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
+import '../../../../providers/language_provider.dart';
 import '../../../../services/pending_auth_service.dart';
 
 class OtpHeader extends StatelessWidget {
@@ -9,6 +12,8 @@ class OtpHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       width: double.infinity,
 
@@ -55,10 +60,10 @@ class OtpHeader extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          const Text(
-            "Verify OTP",
+          Text(
+            lp.translate("Verifikasi OTP", "Verify OTP"),
 
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 36,
               fontWeight: FontWeight.bold,
@@ -67,10 +72,10 @@ class OtpHeader extends StatelessWidget {
 
           const SizedBox(height: 8),
 
-          const Text(
-            "Enter the 6-digit verification code",
+          Text(
+            lp.translate("Masukkan 6 digit kode verifikasi", "Enter the 6-digit verification code"),
 
-            style: TextStyle(color: Colors.white70, fontSize: 17),
+            style: GoogleFonts.poppins(color: Colors.white70, fontSize: 17),
           ),
 
           const SizedBox(height: 8),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:poultryscan/core/enums/scan_action.dart';
 import 'package:poultryscan/features/loading/loading_screen.dart';
 
 class PreviewBottomButton extends StatelessWidget {
@@ -39,17 +40,20 @@ class PreviewBottomButton extends StatelessWidget {
 
           Expanded(
             child: ElevatedButton(
-              onPressed: () {
-                Navigator.push(
+              onPressed: () async {
+                final result = await Navigator.push<ResultAction>(
                   context,
-
                   MaterialPageRoute(
                     builder: (_) => LoadingScreen(imagePath: imagePath),
                   ),
                 );
+
+                if (context.mounted && result != null) {
+                  Navigator.pop(context, result);
+                }
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xff00C853),
+                backgroundColor: const Color(0xff2E7D5A),
                 minimumSize: const Size.fromHeight(56),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),

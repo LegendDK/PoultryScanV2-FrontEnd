@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../services/onboarding_service.dart';
 import '../../services/pending_auth_service.dart';
@@ -24,35 +25,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-
     _initialize();
   }
 
   Future<void> _initialize() async {
     await Future.delayed(const Duration(seconds: 3));
-
     if (!mounted) return;
-
     final auth = context.read<AuthProvider>();
-
     final logged = await auth.checkLogin();
-
     if (!mounted) return;
 
-    // Sudah login
     if (logged) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(
-          builder: (_) => const MainNavigation(),
-        ),
+        MaterialPageRoute(builder: (_) => const MainNavigation()),
       );
       return;
     }
 
-    // Ada OTP yang belum selesai?
     final pending = await PendingAuthService.get();
-
     if (pending != null) {
       Navigator.pushReplacement(
         context,
@@ -66,11 +57,8 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // Cek onboarding
     final onboarding = OnboardingService();
-
     final completed = await onboarding.isCompleted();
-
     if (!mounted) return;
 
     if (!completed) {
@@ -83,115 +71,120 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    // Default
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xff2e7d5a),
-      body: Stack(
-        children: [
-          Positioned(
-            top: -90,
-            right: -70,
-            child: Container(
-              width: 230,
-              height: 230,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(.05),
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isShortScreen = screenHeight < 600;
+
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        backgroundColor: const Color(0xff2e7d5a),
+        body: Stack(
+          children: [
+            Positioned(
+              top: -90,
+              right: -70,
+              child: Container(
+                width: 230,
+                height: 230,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(.05),
+                ),
               ),
             ),
-          ),
 
-          Positioned(
-            bottom: -120,
-            left: -90,
-            child: Container(
-              width: 250,
-              height: 250,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(.05),
+            Positioned(
+              bottom: -120,
+              left: -90,
+              child: Container(
+                width: 250,
+                height: 250,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withOpacity(.05),
+                ),
               ),
             ),
-          ),
 
-          SafeArea(
-            child: Column(
-              children: [
-                const Spacer(),
+            SafeArea(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 500),
+                  child: Column(
+                    children: [
+                      const Spacer(),
+                      Container(
+                        width: isShortScreen ? 90 : 110,
+                        height: isShortScreen ? 90 : 110,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(28),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: SvgPicture.asset(
+                            "assets/images/Group_1.svg",
+                          ),
+                        ),
+                      )
+                          .animate()
+                          .fade(duration: 700.ms)
+                          .scale(begin: const Offset(.7, .7)),
 
-                Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(28),
+                      const SizedBox(height: 28),
+
+                      Text(
+                        "PoultryScan",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white,
+                          fontSize: isShortScreen ? 28 : 34,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      )
+                          .animate()
+                          .fade(delay: 300.ms)
+                          .slideY(begin: .3),
+
+                      const SizedBox(height: 10),
+
+                      Text(
+                        "Deteksi Kesehatan Unggas AI",
+                        style: GoogleFonts.poppins(
+                          color: Colors.white70,
+                          fontSize: isShortScreen ? 14 : 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ).animate().fade(delay: 500.ms),
+
+                      const SizedBox(height: 45),
+                      const _AnimatedDots(),
+                      const Spacer(),
+
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 20),
+                        child: Text(
+                          "v1.0 • Powered by PoultryScan AI",
+                          style: GoogleFonts.poppins(
+                            color: Colors.white38,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ).animate().fade(delay: 800.ms),
+                    ],
                   ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: SvgPicture.asset(
-                      "assets/images/Group_1.svg", // ganti sesuai lokasi logo
-                    ),
-                  ),
-                )
-                    .animate()
-                    .fade(duration: 700.ms)
-                    .scale(begin: const Offset(.7, .7)),
-
-                const SizedBox(height: 28),
-
-                Text(
-                  "PoultryScan",
-                  style: GoogleFonts.poppins(
-                    color: Colors.white,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                  ),
-                )
-                    .animate()
-                    .fade(delay: 300.ms)
-                    .slideY(begin: .3),
-
-                const SizedBox(height: 10),
-
-                Text(
-                  "AI Poultry Health Detection",
-                  style: GoogleFonts.poppins(
-                    color: Colors.white70,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ).animate().fade(delay: 500.ms),
-
-                const SizedBox(height: 45),
-
-                const _AnimatedDots(),
-
-                const Spacer(),
-
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 20),
-                  child: Text(
-                    "v2.4.1 • Powered by PoultryScan AI",
-                    style: GoogleFonts.poppins(
-                      color: Colors.white38,
-                      fontSize: 12,
-                    ),
-                  ),
-                ).animate().fade(delay: 800.ms),
-              ],
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -206,13 +199,11 @@ class _AnimatedDots extends StatefulWidget {
 
 class _AnimatedDotsState extends State<_AnimatedDots> {
   int active = 0;
-
   late Timer timer;
 
   @override
   void initState() {
     super.initState();
-
     timer = Timer.periodic(
       const Duration(milliseconds: 350),
           (timer) {
@@ -220,7 +211,6 @@ class _AnimatedDotsState extends State<_AnimatedDots> {
           timer.cancel();
           return;
         }
-
         setState(() {
           active = (active + 1) % 3;
         });

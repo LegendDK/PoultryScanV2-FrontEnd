@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../providers/weather_provider.dart';
+import '../providers/history_provider.dart';
 import '../providers/navigation_provider.dart';
 import 'home/home_screen.dart';
 import 'history/history_screen.dart';
 import 'home/widgets/custom_bottom_nav.dart';
-import 'settings/settings_screen.dart';
+import 'profile/profile_screen.dart';
 import 'statistics/statistics_screen.dart';
 
 class MainNavigation extends StatefulWidget {
-  final int initialIndex;
   final bool openCamera;
 
   const MainNavigation({
     super.key,
-    this.initialIndex = 0,
     this.openCamera = false,
   });
 
@@ -33,7 +33,7 @@ class _MainNavigationState extends State<MainNavigation> {
       HomeScreen(openCamera: widget.openCamera),
       const HistoryScreen(),
       const StatisticsScreen(),
-      const SettingsScreen(),
+      const ProfileScreen(),
     ];
   }
 
@@ -55,6 +55,15 @@ class _MainNavigationState extends State<MainNavigation> {
           currentIndex: context.watch<NavigationProvider>().currentIndex,
           onTap: (index) {
             context.read<NavigationProvider>().changeTab(index);
+            
+            if (index == 0) {
+              context.read<HistoryProvider>().loadHistory();
+              context.read<WeatherProvider>().loadWeather();
+            } else if (index == 1) {
+              context.read<HistoryProvider>().loadHistory();
+            } else if (index == 2) {
+              context.read<HistoryProvider>().loadHistory();
+            }
           },
         ),
       ),

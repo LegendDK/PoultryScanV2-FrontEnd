@@ -5,6 +5,7 @@ class LoadingState extends StatelessWidget {
   const LoadingState({super.key});
 
   Widget _box({
+    required BuildContext context,
     double height = 18,
     double width = double.infinity,
   }) {
@@ -20,35 +21,29 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final Color baseColor = isDark ? const Color(0xff22332D) : Colors.grey.shade300;
+    final Color highlightColor = isDark ? const Color(0xff2D423A) : Colors.grey.shade100;
+
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: baseColor,
+      highlightColor: highlightColor,
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-
-            _box(height: 180),
-
+            _box(context: context, height: 180),
             const SizedBox(height: 20),
-
-            _box(width: 220),
-
+            _box(context: context, width: 220),
             const SizedBox(height: 10),
-
-            _box(width: 160),
-
+            _box(context: context, width: 160),
             const SizedBox(height: 30),
-
-            _box(height: 90),
-
+            _box(context: context, height: 90),
             const SizedBox(height: 20),
-
-            _box(height: 90),
-
+            _box(context: context, height: 90),
             const SizedBox(height: 20),
-
-            _box(height: 90),
+            _box(context: context, height: 90),
           ],
         ),
       ),

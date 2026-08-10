@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/enums/scan_action.dart';
 import '../../providers/history_provider.dart';
 import '../../providers/prediction_provider.dart';
+import '../../providers/language_provider.dart';
+import '../../shared/app_bottom_sheet.dart';
 import '../result/result_screen.dart';
 
 import 'widgets/loading_logo.dart';
@@ -29,11 +32,8 @@ class _LoadingScreenState extends State<LoadingScreen>
   late Animation<double> scaleAnimation;
 
   double progress = 0;
-
   int currentStep = 0;
-
   bool aiFinished = false;
-
   bool hasError = false;
 
   @override
@@ -70,26 +70,76 @@ class _LoadingScreenState extends State<LoadingScreen>
   }
 
   Future<void> _predict() async {
-    final predictionProvider = context.read<PredictionProvider>();
+    try {
+      debugPrint("Starting prediction process...");
+      final predictionProvider = context.read<PredictionProvider>();
 
-    await predictionProvider.predict(widget.imagePath);
+      // 1. Run AI Prediction
+      await predictionProvider.predict(context, widget.imagePath);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    if (predictionProvider.error != null) {
-      hasError = true;
+      if (predictionProvider.error != null) {
+        debugPrint("Prediction error: ${predictionProvider.error}");
+        _showErrorDialog(predictionProvider.error!);
+        return;
+      }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(predictionProvider.error!)),
-      );
+      debugPrint("Prediction successful. Updating history...");
 
-      Navigator.pop(context);
-      return;
+      // 2. Load History (Background)
+      try {
+        await context.read<HistoryProvider>().loadHistory();
+      } catch (e) {
+        debugPrint("Warning: Failed to reload history after scan: $e");
+      }
+
+      debugPrint("Analysis flow completed.");
+    } catch (e) {
+      debugPrint("Critical Error in _predict: $e");
+      _showErrorDialog("Terjadi kesalahan sistem saat melakukan analisis.");
+    } finally {
+      if (mounted) {
+        setState(() {
+          aiFinished = true;
+        });
+      }
     }
+  }
 
-    await context.read<HistoryProvider>().loadHistory();
+  void _showErrorDialog(String message) {
+    if (!mounted) return;
+    
+    final lp = context.read<LanguageProvider>();
+    final isNoFeces = message.contains("kotoran") || message.toLowerCase().contains("feces");
 
-    aiFinished = true;
+    setState(() {
+      hasError = true;
+    });
+
+    showAppBottomSheet(
+      context,
+      title: isNoFeces 
+          ? lp.translate("Kotoran Tidak Terdeteksi", "Feces Not Detected")
+          : lp.translate("Analisis Gagal", "Analysis Failed"),
+      description: message,
+      icon: isNoFeces ? Icons.zoom_out_map_rounded : Icons.error_outline_rounded,
+      iconColor: isNoFeces ? Colors.orange : Colors.red,
+      confirmText: lp.translate("Ambil Foto Ulang", "Retake Photo"),
+      cancelText: lp.translate("Tutup", "Close"),
+      confirmColor: const Color(0xff2E7D5A),
+      onConfirm: () {
+        // Pop LoadingScreen then pop PreviewScreen to go straight back to Camera
+        Navigator.pop(context); 
+        Navigator.pop(context);
+      },
+      onCancel: () {
+        // Pop LoadingScreen, PreviewScreen, and CameraScreen to go back to Home
+        Navigator.pop(context);
+        Navigator.pop(context);
+        Navigator.pop(context);
+      },
+    );
   }
 
   void startProgress() {
@@ -102,12 +152,10 @@ class _LoadingScreenState extends State<LoadingScreen>
 
       setState(() {
         if (!aiFinished) {
-          // Naik perlahan sampai 90%
           if (progress < 0.90) {
             progress += 0.005;
           }
         } else {
-          // AI selesai -> percepat ke 100%
           progress += 0.03;
         }
 
@@ -127,11 +175,12 @@ class _LoadingScreenState extends State<LoadingScreen>
       });
 
       if (progress >= 1) {
-        Navigator.of(context).pushReplacement(
+        if (!mounted) return false;
+
+        final result = await Navigator.of(context).push<ResultAction>(
           PageRouteBuilder(
             transitionDuration: const Duration(milliseconds: 600),
-            pageBuilder: (_, animation, __) =>
-            const ResultScreen(),
+            pageBuilder: (_, animation, __) => const ResultScreen(),
             transitionsBuilder: (_, animation, __, child) {
               return FadeTransition(
                 opacity: animation,
@@ -140,6 +189,10 @@ class _LoadingScreenState extends State<LoadingScreen>
             },
           ),
         );
+
+        if (mounted) {
+          Navigator.pop(context, result);
+        }
 
         return false;
       }
@@ -157,31 +210,25 @@ class _LoadingScreenState extends State<LoadingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xff00A63E),
+      backgroundColor: const Color(0xff2E7D5A),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30),
           child: Column(
             children: [
               const Spacer(),
-
               LoadingLogo(
                 rotationAnimation: rotationAnimation,
                 scaleAnimation: scaleAnimation,
               ),
-
               const SizedBox(height: 45),
-
               LoadingProgress(
                 progress: progress,
               ),
-
               const SizedBox(height: 40),
-
               LoadingSteps(
                 currentStep: currentStep,
               ),
-
               const Spacer(),
             ],
           ),

@@ -1,15 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class RegisterHeader extends StatelessWidget {
   const RegisterHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isShortScreen = screenHeight < 700;
+
     return Container(
-      height: 250,
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 55, 24, 30),
+      constraints: BoxConstraints(
+        minHeight: isShortScreen ? 140 : 220,
+      ),
+      padding: EdgeInsets.only(
+        left: 28,
+        right: 28,
+        top: 50,
+        bottom: isShortScreen ? 20 : 0,
+      ),
       decoration: const BoxDecoration(
         color: Color(0xff2E7D5A),
         borderRadius: BorderRadius.only(
@@ -19,43 +32,27 @@ class RegisterHeader extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-
-          InkWell(
-            borderRadius: BorderRadius.circular(100),
-            onTap: () => Navigator.pop(context),
-            child: Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(.15),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.arrow_back,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              lp.translate("Buat Akun", "Create Account"),
+              style: GoogleFonts.poppins(
                 color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: isShortScreen ? 28 : 34,
               ),
-            ),
-          ),
-
-          const SizedBox(height: 28),
-
-          Text(
-            "Create Account",
-            style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontSize: 34,
-              fontWeight: FontWeight.bold,
             ),
           ),
 
           const SizedBox(height: 6),
 
           Text(
-            "Join thousands of poultry farmers",
+            lp.translate("Bergabunglah untuk pantau ternak Anda", "Join us to monitor your livestock"),
             style: GoogleFonts.poppins(
               color: Colors.white70,
-              fontSize: 16,
+              fontSize: isShortScreen ? 14 : 17,
             ),
           ),
         ],

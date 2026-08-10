@@ -12,7 +12,7 @@ class GradientBackground extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xff00E676), Color(0xff00C853)],
+          colors: [Color(0xff00E676), Color(0xff2E7D5A)],
         ),
       ),
       child: Stack(

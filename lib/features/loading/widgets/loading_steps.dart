@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'spinning_icon.dart';
 
 class LoadingSteps extends StatelessWidget {
@@ -94,7 +95,7 @@ class _StepTile extends StatelessWidget {
         Text(
           title,
 
-          style: TextStyle(
+          style: GoogleFonts.poppins(
             color: state == StepState.waiting ? Colors.white38 : Colors.white,
 
             fontSize: 15,

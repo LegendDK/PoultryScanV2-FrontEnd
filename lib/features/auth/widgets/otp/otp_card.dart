@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../providers/auth_provider.dart';
+import '../../../../providers/language_provider.dart';
 import '../../../../services/pending_auth_service.dart';
 import '../../new_password_screen.dart';
 import 'otp_pin_field.dart';
@@ -32,6 +34,8 @@ class _OtpCardState extends State<OtpCard> {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
 
@@ -63,20 +67,20 @@ class _OtpCardState extends State<OtpCard> {
 
           const SizedBox(height: 20),
 
-          const Text(
-            "Verification Code",
-
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          Text(
+            lp.translate("Kode Verifikasi", "Verification Code"),
+            style: GoogleFonts.poppins(fontSize: 24, fontWeight: FontWeight.bold),
           ),
 
           const SizedBox(height: 8),
 
-          const Text(
-            "Please enter the OTP sent to your email",
-
+          Text(
+            lp.translate(
+              "Silakan masukkan OTP yang dikirim ke email Anda",
+              "Please enter the OTP sent to your email"
+            ),
             textAlign: TextAlign.center,
-
-            style: TextStyle(color: Colors.grey),
+            style: GoogleFonts.poppins(color: Colors.grey),
           ),
 
           const SizedBox(height: 30),
@@ -98,8 +102,8 @@ class _OtpCardState extends State<OtpCard> {
                 SnackBar(
                   content: Text(
                     success
-                        ? "Kode OTP berhasil dikirim ulang."
-                        : "Gagal mengirim ulang OTP.",
+                        ? lp.translate("Kode OTP berhasil dikirim ulang.", "OTP code has been resent.")
+                        : lp.translate("Gagal mengirim ulang OTP.", "Failed to resend OTP."),
                   ),
                 ),
               );
@@ -117,7 +121,7 @@ class _OtpCardState extends State<OtpCard> {
               onPressed: () async {
                 if (otpController.text.length != 6) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text("OTP harus 6 digit")),
+                    SnackBar(content: Text(lp.translate("OTP harus 6 digit", "OTP must be 6 digits"))),
                   );
 
                   return;
@@ -152,8 +156,8 @@ class _OtpCardState extends State<OtpCard> {
 
                 if (!success) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("OTP salah atau sudah kadaluarsa"),
+                    SnackBar(
+                      content: Text(lp.translate("OTP salah atau sudah kadaluarsa", "Incorrect or expired OTP")),
                     ),
                   );
 
@@ -189,10 +193,10 @@ class _OtpCardState extends State<OtpCard> {
 
               child: loading
                   ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text(
-                      "Verify Code",
+                  : Text(
+                      lp.translate("Verifikasi Kode", "Verify Code"),
 
-                      style: TextStyle(
+                      style: GoogleFonts.poppins(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,
                         fontSize: 18,

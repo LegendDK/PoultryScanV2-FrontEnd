@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class LoadingLogo extends StatelessWidget {
   final Animation<double> rotationAnimation;
@@ -69,9 +70,9 @@ class LoadingLogo extends StatelessWidget {
 
           const SizedBox(height: 40),
 
-          const Text(
+          Text(
             "Menganalisis...",
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: Colors.white,
               fontWeight: FontWeight.bold,
               fontSize: 34,
@@ -83,7 +84,7 @@ class LoadingLogo extends StatelessWidget {
           Text(
             "AI sedang memproses gambar kotoran ayam",
             textAlign: TextAlign.center,
-            style: TextStyle(
+            style: GoogleFonts.poppins(
               color: Colors.white.withOpacity(.85),
               fontSize: 15,
             ),

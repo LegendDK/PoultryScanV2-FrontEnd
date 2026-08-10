@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class SocialLogin extends StatelessWidget {
   final VoidCallback? onGoogle;
@@ -12,6 +14,9 @@ class SocialLogin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+    final isSmallScreen = MediaQuery.of(context).size.width < 360;
+
     return Column(
       children: [
         const SizedBox(height: 28),
@@ -27,10 +32,10 @@ class SocialLogin extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Text(
-                "or continue with",
+                lp.translate("atau lanjut dengan", "or continue with"),
                 style: GoogleFonts.poppins(
                   color: Colors.grey,
-                  fontSize: 13,
+                  fontSize: isSmallScreen ? 11 : 13,
                 ),
               ),
             ),
@@ -55,12 +60,15 @@ class SocialLogin extends StatelessWidget {
               color: Colors.red,
               size: 22,
             ),
-            label: Text(
-              "Continue with Google",
-              style: GoogleFonts.poppins(
-                fontWeight: FontWeight.w600,
-                fontSize: 16,
-                color: Colors.black87,
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                lp.translate("Lanjutkan dengan Google", "Continue with Google"),
+                style: GoogleFonts.poppins(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: Colors.black87,
+                ),
               ),
             ),
             style: OutlinedButton.styleFrom(

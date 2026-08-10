@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../core/utils/validator.dart';
+import '../../../../providers/language_provider.dart';
 
 class RegisterForm extends StatelessWidget {
   final TextEditingController nameController;
-  // final TextEditingController farmController;
   final TextEditingController emailController;
   final TextEditingController passwordController;
-
   final TextEditingController confirmPasswordController;
 
   final bool obscureText;
@@ -24,7 +24,6 @@ class RegisterForm extends StatelessWidget {
   const RegisterForm({
     super.key,
     required this.nameController,
-    // required this.farmController,
     required this.emailController,
     required this.passwordController,
     required this.obscureText,
@@ -42,11 +41,13 @@ class RegisterForm extends StatelessWidget {
     required String hint,
     required IconData icon,
     Widget? suffix,
+    String? counterText,
   }) {
     return InputDecoration(
       hintText: hint,
       prefixIcon: Icon(icon),
       suffixIcon: suffix,
+      counterText: counterText,
       filled: true,
       fillColor: const Color(0xffF5F7F8),
       border: OutlineInputBorder(
@@ -76,6 +77,8 @@ class RegisterForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(24),
@@ -92,54 +95,47 @@ class RegisterForm extends StatelessWidget {
       ),
       child: Column(
         children: [
-          label("FULL NAME"),
+          label(lp.translate("NAMA LENGKAP", "FULL NAME")),
 
           TextFormField(
             controller: nameController,
             validator: Validator.name,
+            maxLength: 100,
             decoration: inputDecoration(
               hint: "John Doe",
               icon: Icons.person_outline,
             ),
           ),
 
-          // const SizedBox(height: 20),
-          //
-          // label("CHICKEN FARM NAME"),
-          //
-          // TextField(
-          //   controller: farmController,
-          //   decoration: inputDecoration(
-          //     hint: "My Poultry Farm",
-          //     icon: Icons.agriculture_outlined,
-          //   ),
-          // ),
-
           const SizedBox(height: 20),
 
-          label("EMAIL ADDRESS"),
+          label(lp.translate("ALAMAT EMAIL", "EMAIL ADDRESS")),
 
           TextFormField(
             controller: emailController,
+            maxLength: 254,
             keyboardType: TextInputType.emailAddress,
             validator: Validator.email,
             decoration: inputDecoration(
               hint: "your@email.com",
               icon: Icons.mail_outline,
+              counterText: "",
             ),
           ),
 
           const SizedBox(height: 20),
 
-          label("PASSWORD"),
+          label(lp.translate("KATA SANDI", "PASSWORD")),
 
           TextFormField(
             controller: passwordController,
             obscureText: obscureText,
             validator: Validator.password,
+            maxLength: 128,
             decoration: inputDecoration(
-              hint: "Min. 8 characters",
+              hint: lp.translate("Min. 8 karakter", "Min. 8 characters"),
               icon: Icons.lock_outline,
+              counterText: "",
               suffix: IconButton(
                 onPressed: onTogglePassword,
                 icon: Icon(
@@ -153,11 +149,12 @@ class RegisterForm extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          label("CONFIRM PASSWORD"),
+          label(lp.translate("KONFIRMASI KATA SANDI", "CONFIRM PASSWORD")),
 
           TextFormField(
             controller: confirmPasswordController,
             obscureText: obscureConfirm,
+            maxLength: 128,
             validator: (value) {
               return Validator.confirmPassword(
                 passwordController.text,
@@ -165,8 +162,9 @@ class RegisterForm extends StatelessWidget {
               );
             },
             decoration: inputDecoration(
-              hint: "Re-enter password",
+              hint: lp.translate("Masukkan kembali kata sandi", "Re-enter your password"),
               icon: Icons.lock_outline,
+              counterText: "",
               suffix: IconButton(
                 onPressed: onToggleConfirmPassword,
                 icon: Icon(
@@ -198,19 +196,19 @@ class RegisterForm extends StatelessWidget {
                         color: Colors.black87,
                         fontSize: 13,
                       ),
-                      children: const [
-                        TextSpan(text: "I agree to the "),
+                      children: [
+                        TextSpan(text: lp.translate("Saya setuju dengan ", "I agree with ")),
                         TextSpan(
-                          text: "Terms of Service",
-                          style: TextStyle(
+                          text: lp.translate("Syarat & Ketentuan", "Terms & Conditions"),
+                          style: const TextStyle(
                             color: Color(0xff2E7D5A),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        TextSpan(text: " and "),
+                        TextSpan(text: lp.translate(" dan ", " and ")),
                         TextSpan(
-                          text: "Privacy Policy",
-                          style: TextStyle(
+                          text: lp.translate("Kebijakan Privasi", "Privacy Policy"),
+                          style: const TextStyle(
                             color: Color(0xff2E7D5A),
                             fontWeight: FontWeight.bold,
                           ),
@@ -246,7 +244,7 @@ class RegisterForm extends StatelessWidget {
                 ),
               )
                   : Text(
-                "Create Account",
+                lp.translate("Buat Akun", "Create Account"),
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.bold,
                   color: Colors.white,

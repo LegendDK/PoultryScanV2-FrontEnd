@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class RegisterFooter extends StatelessWidget {
   final VoidCallback onLogin;
@@ -11,6 +13,8 @@ class RegisterFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Padding(
       padding: const EdgeInsets.only(
         top: 24,
@@ -20,7 +24,7 @@ class RegisterFooter extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
-            "Already have an account? ",
+            lp.translate("Sudah punya akun? ", "Already have an account? "),
             style: GoogleFonts.poppins(
               color: Colors.grey.shade700,
               fontSize: 15,
@@ -30,7 +34,7 @@ class RegisterFooter extends StatelessWidget {
           GestureDetector(
             onTap: onLogin,
             child: Text(
-              "Sign In",
+              lp.translate("Masuk", "Login"),
               style: GoogleFonts.poppins(
                 color: const Color(0xff2E7D5A),
                 fontWeight: FontWeight.bold,

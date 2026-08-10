@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
 
+import '../../../providers/language_provider.dart';
 import '../../camera/camera_screen.dart';
 
 class CustomBottomNav extends StatelessWidget {
@@ -14,12 +17,17 @@ class CustomBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lp = context.watch<LanguageProvider>();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
+
     return Container(
-      height: 78,
+      height: isSmallScreen ? 72 : 78,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [
+        boxShadow: isDark ? [] : [
           BoxShadow(
             color: Colors.black.withOpacity(.12),
             blurRadius: 20,
@@ -36,46 +44,51 @@ class CustomBottomNav extends StatelessWidget {
           children: [
             Expanded(
               child: _item(
+                context,
                 0,
                 Icons.home_rounded,
-                "Home",
-              ),
+                lp.translate("Beranda", "Home"),
+              ).animate().fade(delay: 100.ms).slideY(begin: 0.3),
             ),
 
             Expanded(
               child: _item(
+                context,
                 1,
                 Icons.history_rounded,
-                "Riwayat",
-              ),
+                lp.translate("Riwayat", "History"),
+              ).animate().fade(delay: 200.ms).slideY(begin: 0.3),
             ),
 
             Expanded(
-              child: _cameraItem(context),
+              child: _cameraItem(context).animate().fade(delay: 300.ms).scale(begin: const Offset(0.5, 0.5)),
             ),
 
             Expanded(
               child: _item(
+                context,
                 2,
                 Icons.biotech_rounded,
-                "Statistik",
-              ),
+                lp.translate("Statistik", "Stats"), // Shortened for small screens
+              ).animate().fade(delay: 400.ms).slideY(begin: 0.3),
             ),
 
             Expanded(
               child: _item(
+                context,
                 3,
-                Icons.settings_rounded,
-                "Setting",
-              ),
+                Icons.person_outline_rounded,
+                lp.translate("Profil", "Profile"),
+              ).animate().fade(delay: 500.ms).slideY(begin: 0.3),
             ),
           ],
         ),
       ),
-    );
+    ).animate().fade().slideY(begin: 1, duration: 600.ms, curve: Curves.easeOutQuart);
   }
 
   Widget _cameraItem(BuildContext context) {
+    final isSmallScreen = MediaQuery.of(context).size.width < 360;
     return InkWell(
       borderRadius: BorderRadius.circular(20),
       onTap: () {
@@ -90,15 +103,16 @@ class CustomBottomNav extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: isSmallScreen ? 40 : 48,
+            height: isSmallScreen ? 40 : 48,
             decoration: const BoxDecoration(
               color: Color(0xff2e7d5a),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.photo_camera,
               color: Colors.white,
+              size: isSmallScreen ? 20 : 24,
             ),
           ),
         ],
@@ -107,11 +121,14 @@ class CustomBottomNav extends StatelessWidget {
   }
 
   Widget _item(
+      BuildContext context,
       int index,
       IconData icon,
       String text,
       ) {
     final selected = currentIndex == index;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isSmallScreen = MediaQuery.of(context).size.width < 360;
 
     return InkWell(
       borderRadius: BorderRadius.circular(20),
@@ -121,7 +138,7 @@ class CustomBottomNav extends StatelessWidget {
         children: [
           AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            padding: const EdgeInsets.all(6),
+            padding: EdgeInsets.all(isSmallScreen ? 4 : 6),
             decoration: BoxDecoration(
               color: selected
                   ? const Color(0xff2e7d5a).withOpacity(.15)
@@ -130,25 +147,34 @@ class CustomBottomNav extends StatelessWidget {
             ),
             child: Icon(
               icon,
+              size: isSmallScreen ? 20 : 24,
               color: selected
                   ? const Color(0xff2e7d5a)
-                  : Colors.grey,
+                  : (isDark ? Colors.white54 : Colors.grey),
             ),
           ),
           const SizedBox(height: 3),
-          Text(
-            text,
+          AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 250),
             style: TextStyle(
-              fontSize: 11,
-              fontWeight:
-              selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected
-                  ? const Color(0xff2e7d5a)
-                  : Colors.grey,
+              fontSize: isSmallScreen ? 9 : 11,
+              fontFamily: 'Poppins',
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+              color: selected ? const Color(0xff2e7d5a) : (isDark ? Colors.white54 : Colors.grey),
             ),
-          )
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
         ],
       ),
-    );
+    ).animate(target: selected ? 1 : 0).scale(
+          begin: const Offset(1, 1),
+          end: const Offset(1.05, 1.1), // Reduced scale factor
+          duration: 200.ms,
+          curve: Curves.easeOutBack,
+        );
   }
 }

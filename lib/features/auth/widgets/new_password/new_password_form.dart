@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class NewPasswordForm extends StatelessWidget {
   final TextEditingController passwordController;
@@ -30,14 +32,13 @@ class NewPasswordForm extends StatelessWidget {
   InputDecoration decoration({
     required String hint,
     required Widget suffix,
+    String? counterText,
   }) {
     return InputDecoration(
       hintText: hint,
-
       prefixIcon: const Icon(Icons.lock_outline),
-
       suffixIcon: suffix,
-
+      counterText: counterText,
       filled: true,
 
       fillColor: const Color(0xffF5F7F8),
@@ -71,6 +72,8 @@ class NewPasswordForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
 
@@ -93,15 +96,15 @@ class NewPasswordForm extends StatelessWidget {
       child: Column(
         children: [
 
-          label("NEW PASSWORD"),
+          label(lp.translate("KATA SANDI BARU", "NEW PASSWORD")),
 
           TextField(
             controller: passwordController,
             obscureText: obscurePassword,
-
+            maxLength: 128,
             decoration: decoration(
-              hint: "Minimum 8 characters",
-
+              counterText: "",
+              hint: lp.translate("Minimal 8 karakter", "Minimum 8 characters"),
               suffix: IconButton(
                 onPressed: onTogglePassword,
 
@@ -116,15 +119,15 @@ class NewPasswordForm extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          label("CONFIRM PASSWORD"),
+          label(lp.translate("KONFIRMASI KATA SANDI", "CONFIRM PASSWORD")),
 
           TextField(
             controller: confirmController,
             obscureText: obscureConfirm,
-
+            maxLength: 128,
             decoration: decoration(
-              hint: "Re-enter password",
-
+              counterText: "",
+              hint: lp.translate("Masukkan kembali kata sandi", "Re-enter password"),
               suffix: IconButton(
                 onPressed: onToggleConfirm,
 
@@ -164,7 +167,7 @@ class NewPasswordForm extends StatelessWidget {
                 ),
               )
                   : Text(
-                "Save Password",
+                lp.translate("Simpan Kata Sandi", "Save Password"),
                 style: GoogleFonts.poppins(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,

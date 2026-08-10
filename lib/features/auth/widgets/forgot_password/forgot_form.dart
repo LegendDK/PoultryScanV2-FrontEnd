@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class ForgotForm extends StatelessWidget {
   final TextEditingController emailController;
@@ -17,6 +19,8 @@ class ForgotForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
 
@@ -43,7 +47,7 @@ class ForgotForm extends StatelessWidget {
             alignment: Alignment.centerLeft,
 
             child: Text(
-              "EMAIL ADDRESS",
+              lp.translate("ALAMAT EMAIL", "EMAIL ADDRESS"),
 
               style: GoogleFonts.poppins(
                 fontWeight: FontWeight.w700,
@@ -58,12 +62,11 @@ class ForgotForm extends StatelessWidget {
 
           TextField(
             controller: emailController,
-
+            maxLength: 254,
             keyboardType: TextInputType.emailAddress,
-
             decoration: InputDecoration(
+              counterText: "", // Hide counter but limit input
               hintText: "your@email.com",
-
               prefixIcon: const Icon(Icons.mail_outline),
 
               filled: true,
@@ -110,7 +113,7 @@ class ForgotForm extends StatelessWidget {
                 ),
               )
                   : Text(
-                "Continue",
+                lp.translate("Lanjutkan", "Continue"),
 
                 style: GoogleFonts.poppins(
                   color: Colors.white,

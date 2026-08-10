@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class NewPasswordHeader extends StatelessWidget {
   const NewPasswordHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       width: double.infinity,
 
@@ -46,7 +50,7 @@ class NewPasswordHeader extends StatelessWidget {
           const SizedBox(height: 20),
 
           Text(
-            "Create New\nPassword",
+            lp.translate("Buat Kata Sandi\nBaru", "Create New\nPassword"),
             style: GoogleFonts.poppins(
               color: Colors.white,
               fontWeight: FontWeight.bold,
@@ -56,9 +60,12 @@ class NewPasswordHeader extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          const Text(
-            "Your new password must be different from the previous password.",
-            style: TextStyle(
+          Text(
+            lp.translate(
+              "Kata sandi baru Anda harus berbeda dari kata sandi sebelumnya.",
+              "Your new password must be different from the previous password."
+            ),
+            style: GoogleFonts.poppins(
               color: Colors.white70,
               fontSize: 16,
             ),

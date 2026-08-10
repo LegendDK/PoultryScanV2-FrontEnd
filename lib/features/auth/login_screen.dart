@@ -1,211 +1,13 @@
-// import 'package:flutter/material.dart';
-// import 'package:provider/provider.dart';
-//
-// import '../../../providers/auth_provider.dart';
-// import '../../providers/navigation_provider.dart';
-// import '../../services/notification_service.dart';
-// import '../main_navigation.dart';
-//
-// import 'register_screen.dart';
-// import 'widgets/auth_button.dart';
-// import 'widgets/register_header.dart';
-// import 'widgets/register_form.dart';
-//
-// class LoginScreen extends StatefulWidget {
-//   const LoginScreen({super.key});
-//
-//   @override
-//   State<LoginScreen> createState() => _LoginScreenState();
-// }
-//
-// class _LoginScreenState extends State<LoginScreen> {
-//   final _formKey = GlobalKey<FormState>();
-//
-//   final emailController = TextEditingController();
-//
-//   final passwordController = TextEditingController();
-//
-//   bool obscure = true;
-//
-//   @override
-//   void dispose() {
-//     emailController.dispose();
-//     passwordController.dispose();
-//
-//     super.dispose();
-//   }
-//
-//   Future<void> login() async {
-//     if (!_formKey.currentState!.validate()) {
-//       return;
-//     }
-//
-//     final auth = context.read<AuthProvider>();
-//
-//     final success = await auth.login(
-//       email: emailController.text.trim(),
-//       password: passwordController.text,
-//     );
-//
-//     if (!mounted) return;
-//
-//     if (success) {
-//
-//       context.read<NavigationProvider>().reset();
-//       await NotificationService.loginSuccess();
-//
-//       Navigator.pushReplacement(
-//         context,
-//         MaterialPageRoute(
-//           builder: (_) => const MainNavigation(),
-//         ),
-//       );
-//
-//     } else {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         const SnackBar(
-//           content: Text("Email atau Password salah"),
-//         ),
-//       );
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: const Color(0xffF2F4F3),
-//
-//       body: SafeArea(
-//         child: Center(
-//           child: SingleChildScrollView(
-//             padding: const EdgeInsets.all(24),
-//
-//             child: Form(
-//               key: _formKey,
-//
-//               child: Consumer<AuthProvider>(
-//                 builder: (context, auth, child) {
-//                   return Column(
-//                     crossAxisAlignment: CrossAxisAlignment.stretch,
-//
-//                     children: [
-//                       const AuthHeader(
-//                         title: "Welcome Back",
-//
-//                         subtitle: "Sign in to continue",
-//                       ),
-//
-//                       const SizedBox(height: 40),
-//
-//                       AuthTextField(
-//                         controller: emailController,
-//
-//                         hint: "Email Address",
-//
-//                         icon: Icons.email_outlined,
-//
-//                         validator: (value) {
-//                           if (value == null || value.isEmpty) {
-//                             return "Email wajib diisi";
-//                           }
-//
-//                           return null;
-//                         },
-//                       ),
-//
-//                       const SizedBox(height: 20),
-//
-//                       AuthTextField(
-//                         controller: passwordController,
-//
-//                         hint: "Password",
-//
-//                         icon: Icons.lock_outline,
-//
-//                         obscure: obscure,
-//
-//                         suffixIcon: IconButton(
-//                           onPressed: () {
-//                             setState(() {
-//                               obscure = !obscure;
-//                             });
-//                           },
-//
-//                           icon: Icon(
-//                             obscure ? Icons.visibility_off : Icons.visibility,
-//                           ),
-//                         ),
-//
-//                         validator: (value) {
-//                           if (value == null || value.isEmpty) {
-//                             return "Password wajib diisi";
-//                           }
-//
-//                           return null;
-//                         },
-//                       ),
-//
-//                       const SizedBox(height: 10),
-//
-//                       Align(
-//                         alignment: Alignment.centerRight,
-//
-//                         child: TextButton(
-//                           onPressed: () {},
-//
-//                           child: const Text("Forgot Password?"),
-//                         ),
-//                       ),
-//
-//                       const SizedBox(height: 10),
-//
-//                       AuthButton(
-//                         onPressed: login,
-//
-//                         loading: auth.isLoading,
-//
-//                         text: "Sign In",
-//                       ),
-//
-//                       const SizedBox(height: 24),
-//
-//                       Row(
-//                         mainAxisAlignment: MainAxisAlignment.center,
-//
-//                         children: [
-//                           const Text("Don't have an account?"),
-//
-//                           TextButton(
-//                             onPressed: () {
-//                               Navigator.push(
-//                                 context,
-//                                 MaterialPageRoute(
-//                                   builder: (_) => const RegisterScreen(),
-//                                 ),
-//                               );
-//                             },
-//
-//                             child: const Text("Create Account"),
-//                           ),
-//                         ],
-//                       ),
-//                     ],
-//                   );
-//                 },
-//               ),
-//             ),
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
+import '../../models/app_notification.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/notification_provider.dart';
+import '../../providers/language_provider.dart';
+import '../../services/notification_service.dart';
 import '../main_navigation.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
@@ -229,7 +31,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final passwordController = TextEditingController();
 
   bool obscure = true;
-
   bool loading = false;
 
   @override
@@ -251,100 +52,126 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     final auth = context.read<AuthProvider>();
+    final lp = context.read<LanguageProvider>();
 
-    final success = await auth.login(
-      email: emailController.text.trim(),
-      password: passwordController.text.trim(),
-    );
-
-    if (!mounted) return;
-
-    setState(() {
-      loading = false;
-    });
-
-    if (success) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
+    try {
+      final success = await auth.login(
+        email: emailController.text.trim(),
+        password: passwordController.text.trim(),
       );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Email atau Password salah")),
-      );
+
+      if (!mounted) return;
+
+      setState(() {
+        loading = false;
+      });
+
+      if (success) {
+        await NotificationService.loginSuccess();
+        if (mounted) {
+          context.read<NotificationProvider>().addNotification(
+                AppNotification(
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  title: lp.translate("Selamat Datang! 👋", "Welcome! 👋"),
+                  description: lp.translate(
+                    "Berhasil masuk ke akun PoultryScan. Pantau terus kesehatan unggas Anda.",
+                    "Successfully logged into PoultryScan. Keep monitoring your poultry health."
+                  ),
+                  createdAt: DateTime.now(),
+                  type: NotificationType.update,
+                ),
+              );
+
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const MainNavigation()),
+          );
+        }
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(lp.translate("Email atau Password salah", "Invalid Email or Password"))),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(lp.translate("Terjadi kesalahan koneksi", "A connection error occurred"))),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffF7F8FA),
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 600;
 
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const LoginHeader().animate().fade().slideY(begin: -.2),
-
-            Transform.translate(
-              offset: const Offset(0, -75),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: isTablet ? 500 : double.infinity),
               child: Column(
                 children: [
-                  Form(
-                    key: _formKey,
-                    child: LoginForm(
-                      emailController: emailController,
+                  const LoginHeader().animate().fade().slideY(begin: -.2),
 
-                      loading: loading,
-
-                      passwordController: passwordController,
-
-                      obscureText: obscure,
-
-                      onTogglePassword: () {
-                        setState(() {
-                          obscure = !obscure;
-                        });
-                      },
-
-                      onForgotPassword: () {
-                        Navigator.push(
-                          context,
-
-                          MaterialPageRoute(
-                            builder: (_) => const ForgotPasswordScreen(),
+                  Transform.translate(
+                    offset: const Offset(0, -75),
+                    child: Column(
+                      children: [
+                        Form(
+                          key: _formKey,
+                          child: LoginForm(
+                            emailController: emailController,
+                            loading: loading,
+                            passwordController: passwordController,
+                            obscureText: obscure,
+                            onTogglePassword: () {
+                              setState(() {
+                                obscure = !obscure;
+                              });
+                            },
+                            onForgotPassword: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const ForgotPasswordScreen(),
+                                ),
+                              );
+                            },
+                            onLogin: login,
                           ),
-                        );
-                      },
+                        ).animate(delay: 200.ms).fade().slideY(begin: .3),
 
-                      onLogin: login,
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: SocialLogin(
+                            onGoogle: () {
+                              // nanti kita buat Google Login
+                            },
+                          ),
+                        ).animate(delay: 400.ms).fade(),
+
+                        AuthFooter(
+                          onRegister: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RegisterScreen(),
+                              ),
+                            );
+                          },
+                        ).animate(delay: 600.ms).fade(),
+                      ],
                     ),
-                  ).animate(delay: 200.ms).fade().slideY(begin: .3),
-
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-
-                    child: SocialLogin(
-                      onGoogle: () {
-                        // nanti kita buat Google Login
-                      },
-                    ),
-                  ).animate(delay: 400.ms).fade(),
-
-                  AuthFooter(
-                    onRegister: () {
-                      Navigator.push(
-                        context,
-
-                        MaterialPageRoute(
-                          builder: (_) => const RegisterScreen(),
-                        ),
-                      );
-                    },
-                  ).animate(delay: 600.ms).fade(),
+                  ),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

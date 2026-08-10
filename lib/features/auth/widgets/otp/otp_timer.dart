@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class OtpTimer extends StatefulWidget {
   final VoidCallback onResend;
@@ -60,14 +63,15 @@ class _OtpTimerState extends State<OtpTimer> {
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
 
     return Column(
 
       children: [
 
-        const Text(
-          "Didn't receive the code?",
-          style: TextStyle(
+        Text(
+          lp.translate("Tidak menerima kode?", "Didn't receive the code?"),
+          style: GoogleFonts.poppins(
             color: Colors.grey,
           ),
         ),
@@ -89,10 +93,10 @@ class _OtpTimerState extends State<OtpTimer> {
           child: Text(
 
             seconds == 0
-                ? "Resend OTP"
-                : "Resend OTP (${seconds}s)",
+                ? lp.translate("Kirim Ulang OTP", "Resend OTP")
+                : "${lp.translate('Kirim Ulang OTP', 'Resend OTP')} (${seconds}s)",
 
-            style: TextStyle(
+            style: GoogleFonts.poppins(
 
               fontWeight: FontWeight.bold,
 

@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/enums/scan_action.dart';
 import '../../../providers/navigation_provider.dart';
-import '../../main_navigation.dart';
+import '../../../providers/language_provider.dart';
 
 class ResultActionButtons extends StatelessWidget {
   const ResultActionButtons({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 30),
       child: Column(
@@ -21,28 +24,18 @@ class ResultActionButtons extends StatelessWidget {
                   height: 56,
                   child: ElevatedButton.icon(
                     onPressed: () {
-                      context.read<NavigationProvider>().changeTab(0);
-
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const MainNavigation(
-                            openCamera: true,
-                          ),
-                        ),
-                            (_) => false,
-                      );
+                      Navigator.pop(context, ResultAction.scanAgain);
                     },
                     icon: const Icon(Icons.camera_alt_rounded),
                     label: Text(
-                      "Scan Lagi",
+                      lp.translate("Scan Lagi", "Scan Again"),
                       style: GoogleFonts.poppins(
                         fontWeight: FontWeight.w600,
                         fontSize: 16,
                       ),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xff00C853),
+                      backgroundColor: const Color(0xff2E7D5A),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -65,13 +58,13 @@ class ResultActionButtons extends StatelessWidget {
                     width: 56,
                     height: 56,
                     decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xff00C853)),
+                      border: Border.all(color: const Color(0xff2e7d5a)),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Center(
                       child: Icon(
                         Icons.share_rounded,
-                        color: Color(0xff00C853),
+                        color: Color(0xff2E7D5A),
                         size: 24,
                       ),
                     ),
@@ -89,24 +82,19 @@ class ResultActionButtons extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: () {
                 context.read<NavigationProvider>().changeTab(1);
-
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const MainNavigation()),
-                  (route) => false,
-                );
+                Navigator.pop(context, ResultAction.history);
               },
               icon: const Icon(Icons.history_rounded),
               label: Text(
-                "Lihat Riwayat",
+                lp.translate("Lihat Riwayat", "See History"),
                 style: GoogleFonts.poppins(
                   fontWeight: FontWeight.w600,
                   fontSize: 16,
                 ),
               ),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xff00C853),
-                side: const BorderSide(color: Color(0xff00C853)),
+                foregroundColor: const Color(0xff2E7D5A),
+                side: const BorderSide(color: Color(0xff2E7D5A)),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

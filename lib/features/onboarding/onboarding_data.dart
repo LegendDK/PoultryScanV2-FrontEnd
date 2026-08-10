@@ -1,5 +1,3 @@
-
-
 import 'package:flutter/material.dart';
 
 class OnboardingData {
@@ -15,25 +13,24 @@ class OnboardingData {
 }
 
 const onboardingItems = [
-
   OnboardingData(
     icon: Icons.document_scanner_rounded,
-    title: "Smart Poultry\nHealth Scanning",
+    title: "Pemindaian Cerdas\nKesehatan Unggas",
     description:
-    "Simply photograph your chicken's droppings and our AI instantly analyzes it for poultry diseases.",
+    "Cukup foto kotoran ayam Anda dan AI kami akan langsung menganalisis indikasi penyakit.",
   ),
 
   OnboardingData(
     icon: Icons.memory_rounded,
-    title: "AI Disease\nDetection",
+    title: "Deteksi Penyakit\nBerbasis AI",
     description:
-    "Powered by AI with high accuracy to detect Healthy, Salmonella and Coccidiosis.",
+    "Didukung oleh AI dengan akurasi tinggi untuk mendeteksi kondisi Sehat, Salmonella, dan Coccidiosis.",
   ),
 
   OnboardingData(
     icon: Icons.analytics_rounded,
-    title: "Track, Prevent\n& Protect",
+    title: "Pantau, Cegah\n& Lindungi",
     description:
-    "Save every scan, monitor health trends and receive recommendations for your flock.",
+    "Simpan setiap hasil scan, pantau tren kesehatan, dan dapatkan rekomendasi untuk ternak Anda.",
   ),
 ];

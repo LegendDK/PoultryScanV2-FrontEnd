@@ -6,35 +6,33 @@ class PreviewHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark ? Colors.white : const Color(0xff1F2937);
+
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-
-          InkWell(
-            borderRadius: BorderRadius.circular(30),
-            onTap: () => Navigator.pop(context),
-            child: const Icon(
-              Icons.arrow_back_ios_new,
-              color: Colors.white,
-            ),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back, color: color),
           ),
-
-          const Spacer(),
-
           Text(
             "Preview",
             style: GoogleFonts.poppins(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
               fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color,
             ),
           ),
-
-          const Spacer(),
-
-          const SizedBox(width: 24),
-
+          IconButton(
+            onPressed: () {
+              // Reset/Retake logic can go here or just pop
+              Navigator.pop(context);
+            },
+            icon: Icon(Icons.refresh_rounded, color: color),
+          ),
         ],
       ),
     );

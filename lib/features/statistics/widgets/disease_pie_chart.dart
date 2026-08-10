@@ -1,170 +1,160 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../models/history_model.dart';
+import '../../../providers/language_provider.dart';
 
-class DiseasePieChart extends StatelessWidget {
+class DiseasePieChart extends StatefulWidget {
   final List<HistoryModel> history;
 
-  const DiseasePieChart({super.key, required this.history});
+  const DiseasePieChart({
+    super.key,
+    required this.history,
+  });
+
+  @override
+  State<DiseasePieChart> createState() => _DiseasePieChartState();
+}
+
+class _DiseasePieChartState extends State<DiseasePieChart> {
+  int touchedIndex = -1;
 
   @override
   Widget build(BuildContext context) {
-    final healthy = history
-        .where((e) => e.label.toLowerCase() == "healthy")
-        .length;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isSmallScreen = screenWidth < 360;
 
-    final salmonella = history
-        .where((e) => e.label.toLowerCase() == "salmonella")
-        .length;
+    int healthyCount = 0;
+    int salmonellaCount = 0;
+    int coccidiosisCount = 0;
+    int ncdCount = 0;
 
-    final coccidiosis = history
-        .where((e) => e.label.toLowerCase() == "coccidiosis")
-        .length;
-
-    final ncd = history
-        .where((e) => e.label.toLowerCase() == "new castle disease")
-        .length;
-
-    final total = history.length;
-
-    double percent(int value) {
-      if (total == 0) return 0;
-      return (value / total) * 100;
+    for (var scan in widget.history) {
+      healthyCount += scan.summary.counts['Healthy'] ?? 0;
+      salmonellaCount += scan.summary.counts['Salmonella'] ?? 0;
+      coccidiosisCount += scan.summary.counts['Coccidiosis'] ?? 0;
+      ncdCount += scan.summary.counts['Newcastle Disease'] ?? 0;
     }
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(.05),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
+    final total = healthyCount + salmonellaCount + coccidiosisCount + ncdCount;
+    final lp = context.watch<LanguageProvider>();
+
+    String centerLabel = lp.translate("Total Objek", "Total Objects");
+    num centerTargetValue = total;
+
+    if (touchedIndex != -1) {
+      switch (touchedIndex) {
+        case 0:
+          centerLabel = lp.translateStatus("Healthy");
+          centerTargetValue = healthyCount;
+          break;
+        case 1:
+          centerLabel = lp.translateStatus("Coccidiosis");
+          centerTargetValue = coccidiosisCount;
+          break;
+        case 2:
+          centerLabel = lp.translateStatus("Salmonella");
+          centerTargetValue = salmonellaCount;
+          break;
+        case 3:
+          centerLabel = lp.translateStatus("Newcastle Disease");
+          centerTargetValue = ncdCount;
+          break;
+      }
+    }
+
+    return SizedBox(
+      height: isSmallScreen ? 200 : 280,
+      child: Stack(
+        alignment: Alignment.center,
         children: [
-          const Text(
-            "Distribusi Penyakit",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-
-          const SizedBox(height: 20),
-
-          SizedBox(
-            height: 250,
-            child: AnimatedScale(
-              duration: const Duration(milliseconds: 500),
-              scale: 1,
-              child: PieChart(
-                PieChartData(
-                  pieTouchData: PieTouchData(
-                    enabled: true,
-                  ),
-                  centerSpaceRadius: 55,
-                  sectionsSpace: 3,
-                  sections: [
-                    PieChartSectionData(
-                      value: healthy.toDouble(),
-                      color: Colors.green,
-                      title: "${percent(healthy).toStringAsFixed(1)}%",
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      radius: 65,
-                    ),
-
-                    PieChartSectionData(
-                      value: salmonella.toDouble(),
-                      color: Colors.red,
-                      title: "${percent(salmonella).toStringAsFixed(1)}%",
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      radius: 65,
-                    ),
-
-                    PieChartSectionData(
-                      value: coccidiosis.toDouble(),
-                      color: Colors.orange,
-                      title: "${percent(coccidiosis).toStringAsFixed(1)}%",
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      radius: 65,
-                    ),
-
-                    PieChartSectionData(
-                      value: ncd.toDouble(),
-                      color: Colors.purple,
-                      title: "${percent(ncd).toStringAsFixed(1)}%",
-                      titleStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                      radius: 65,
-                    ),
-                  ],
-                ),
-                duration: const Duration(milliseconds: 1200),
-                curve: Curves.easeOutCubic,
+          PieChart(
+            duration: const Duration(milliseconds: 900),
+            curve: Curves.easeOutQuart,
+            PieChartData(
+              startDegreeOffset: -90,
+              sectionsSpace: 4,
+              borderData: FlBorderData(show: false),
+              pieTouchData: PieTouchData(
+                touchCallback: (FlTouchEvent event, pieTouchResponse) {
+                  setState(() {
+                    if (!event.isInterestedForInteractions ||
+                        pieTouchResponse == null ||
+                        pieTouchResponse.touchedSection == null) {
+                      touchedIndex = -1;
+                      return;
+                    }
+                    touchedIndex = pieTouchResponse.touchedSection!.touchedSectionIndex;
+                  });
+                },
               ),
+              sections: [
+                _section(
+                  healthyCount.toDouble(),
+                  const Color(0xff2E7D5A),
+                  touchedIndex == 0,
+                  isSmallScreen,
+                ),
+                _section(
+                  coccidiosisCount.toDouble(),
+                  const Color(0xffF59E0B),
+                  touchedIndex == 1,
+                  isSmallScreen,
+                ),
+                _section(
+                  salmonellaCount.toDouble(),
+                  const Color(0xffEF4444),
+                  touchedIndex == 2,
+                  isSmallScreen,
+                ),
+                _section(
+                  ncdCount.toDouble(),
+                  const Color(0xff7C3AED),
+                  touchedIndex == 3,
+                  isSmallScreen,
+                ),
+              ],
             ),
           ),
 
-          const SizedBox(height: 20),
-
+          // ===== CENTER CONTENT =====
           Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              if (healthy > 0) ...[
-                _percentageTile(
-                  Colors.green,
-                  "Healthy",
-                  healthy,
-                  percent(healthy),
+              TweenAnimationBuilder<double>(
+                key: ValueKey(touchedIndex),
+                tween: Tween<double>(begin: 0, end: centerTargetValue.toDouble()),
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeOutQuart,
+                builder: (context, val, child) {
+                  return Text(
+                    val.toInt().toString(),
+                    style: GoogleFonts.poppins(
+                      fontSize: isSmallScreen ? 24 : 34,
+                      fontWeight: FontWeight.w700,
+                      color: isDark ? Colors.white : const Color(0xff111827),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  centerLabel,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.poppins(
+                    fontSize: isSmallScreen ? 11 : 13,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? Colors.white54 : Colors.grey[600],
+                  ),
                 ),
-                const SizedBox(height: 14),
-              ],
-
-              if (salmonella > 0) ...[
-                _percentageTile(
-                  Colors.red,
-                  "Salmonella",
-                  salmonella,
-                  percent(salmonella),
-                ),
-                const SizedBox(height: 14),
-              ],
-
-              if (coccidiosis > 0) ...[
-                _percentageTile(
-                  Colors.orange,
-                  "Coccidiosis",
-                  coccidiosis,
-                  percent(coccidiosis),
-                ),
-                const SizedBox(height: 14),
-              ],
-
-              if (ncd > 0) ...[
-                _percentageTile(
-                  Colors.deepPurple,
-                  "NCD",
-                  ncd,
-                  percent(ncd),
-                ),
-              ],
+              ),
             ],
           ),
         ],
@@ -172,56 +162,22 @@ class DiseasePieChart extends StatelessWidget {
     );
   }
 
-  Widget _percentageTile(
+  PieChartSectionData _section(
+    double value,
     Color color,
-    String title,
-    int value,
-    double percentage,
+    bool isTouched,
+    bool isSmall,
   ) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 14,
-              height: 14,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-            ),
-
-            const SizedBox(width: 10),
-
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(fontWeight: FontWeight.w600),
-              ),
-            ),
-
-            Text("$value", style: const TextStyle(fontWeight: FontWeight.bold)),
-
-            const SizedBox(width: 12),
-
-            SizedBox(
-              width: 50,
-              child: Text(
-                "${percentage.toStringAsFixed(1)}%",
-                textAlign: TextAlign.end,
-                style: TextStyle(color: color, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 8),
-
-        LinearProgressIndicator(
-          value: percentage / 100,
-          minHeight: 8,
-          borderRadius: BorderRadius.circular(20),
-          color: color,
-          backgroundColor: color.withOpacity(.15),
-        ),
-      ],
+    final double radius = isTouched ? (isSmall ? 24.0 : 34.0) : (isSmall ? 18.0 : 24.0);
+    return PieChartSectionData(
+      value: value,
+      color: color,
+      radius: radius,
+      showTitle: false,
+      borderSide: BorderSide(
+        color: Colors.white,
+        width: isTouched ? 3 : 2,
+      ),
     );
   }
 }

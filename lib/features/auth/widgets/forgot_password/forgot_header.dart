@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../../../../providers/language_provider.dart';
 
 class ForgotHeader extends StatelessWidget {
   const ForgotHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final lp = context.watch<LanguageProvider>();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 70, 24, 60),
@@ -45,9 +50,9 @@ class ForgotHeader extends StatelessWidget {
 
           const SizedBox(height: 30),
 
-          const Text(
-            "Forgot Password",
-            style: TextStyle(
+          Text(
+            lp.translate("Lupa Kata Sandi", "Forgot Password"),
+            style: GoogleFonts.poppins(
               color: Colors.white,
               fontSize: 36,
               fontWeight: FontWeight.bold,
@@ -56,9 +61,9 @@ class ForgotHeader extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          const Text(
-            "Recover your PoultryScan account",
-            style: TextStyle(
+          Text(
+            lp.translate("Pulihkan akun PoultryScan Anda", "Recover your PoultryScan account"),
+            style: GoogleFonts.poppins(
               color: Colors.white70,
               fontSize: 17,
             ),

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/language_provider.dart';
 import '../../services/pending_auth_service.dart';
 import 'login_screen.dart';
 import 'widgets/new_password/new_password_footer.dart';
@@ -25,23 +27,21 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   bool obscure1 = true;
   bool obscure2 = true;
-
   bool loading = false;
 
   Future<void> savePassword() async {
+    final lp = context.read<LanguageProvider>();
     if (passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Password tidak boleh kosong")),
+        SnackBar(content: Text(lp.translate("Password tidak boleh kosong", "Password cannot be empty"))),
       );
-
       return;
     }
 
     if (passwordController.text != confirmController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Konfirmasi password tidak sama")),
+        SnackBar(content: Text(lp.translate("Konfirmasi password tidak sama", "Passwords do not match"))),
       );
-
       return;
     }
 
@@ -53,9 +53,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
     final success = await auth.resetPassword(
       email: widget.email,
-
       otp: widget.otp,
-
       password: passwordController.text,
     );
 
@@ -71,7 +69,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Password berhasil diperbarui")),
+        SnackBar(content: Text(lp.translate("Password berhasil diperbarui", "Password updated successfully"))),
       );
 
       Navigator.pushAndRemoveUntil(
@@ -82,54 +80,49 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text("Reset password gagal")));
+      ).showSnackBar(SnackBar(content: Text(lp.translate("Reset password gagal", "Reset password failed"))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xffF7F8FA),
+    return Theme(
+      data: AppTheme.lightTheme,
+      child: Scaffold(
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              const NewPasswordHeader().animate().fade().slideY(begin: -.2),
 
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const NewPasswordHeader().animate().fade().slideY(begin: -.2),
+              Transform.translate(
+                offset: const Offset(0, -35),
+                child: Column(
+                  children: [
+                    NewPasswordForm(
+                      passwordController: passwordController,
+                      confirmController: confirmController,
+                      obscurePassword: obscure1,
+                      obscureConfirm: obscure2,
+                      loading: loading,
+                      onTogglePassword: () {
+                        setState(() {
+                          obscure1 = !obscure1;
+                        });
+                      },
+                      onToggleConfirm: () {
+                        setState(() {
+                          obscure2 = !obscure2;
+                        });
+                      },
+                      onSave: savePassword,
+                    ).animate(delay: 200.ms).fade().slideY(begin: .3),
 
-            Transform.translate(
-              offset: const Offset(0, -35),
-
-              child: Column(
-                children: [
-                  NewPasswordForm(
-                    passwordController: passwordController,
-                    confirmController: confirmController,
-
-                    obscurePassword: obscure1,
-                    obscureConfirm: obscure2,
-
-                    loading: loading,
-
-                    onTogglePassword: () {
-                      setState(() {
-                        obscure1 = !obscure1;
-                      });
-                    },
-
-                    onToggleConfirm: () {
-                      setState(() {
-                        obscure2 = !obscure2;
-                      });
-                    },
-
-                    onSave: savePassword,
-                  ).animate(delay: 200.ms).fade().slideY(begin: .3),
-
-                  const NewPasswordFooter().animate(delay: 400.ms).fade(),
-                ],
+                    const NewPasswordFooter().animate(delay: 400.ms).fade(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
