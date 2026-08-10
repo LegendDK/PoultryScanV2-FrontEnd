@@ -131,9 +131,9 @@ class NotificationService {
     try {
       // FIXED: Corrected signature using NAMED arguments
       await _notification.zonedSchedule(
-        id: 999, 
+        id: 999,
         title: "Waktunya Cek Kesehatan! 🐔",
-        body: "Sudah jam 8 pagi, yuk lakukan scan kotoran rutin hari ini.",
+        body: "Sudah jam 9 pagi, yuk lakukan scan kotoran rutin hari ini.",
         scheduledDate: _nextInstanceOfEightAM(),
         notificationDetails: NotificationDetails(android: androidDetails),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -147,7 +147,7 @@ class NotificationService {
   static tz.TZDateTime _nextInstanceOfEightAM() {
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
     tz.TZDateTime scheduledDate =
-        tz.TZDateTime(tz.local, now.year, now.month, now.day, 8, 0, 0);
+        tz.TZDateTime(tz.local, now.year, now.month, now.day, 9, 0, 0);
     if (scheduledDate.isBefore(now)) {
       scheduledDate = scheduledDate.add(const Duration(days: 1));
     }
