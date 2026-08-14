@@ -12,11 +12,23 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    DateTime? parsedCreatedAt;
+
+    if (json["created_at"] != null) {
+      try {
+        parsedCreatedAt = DateTime.tryParse(
+          json["created_at"].toString(),
+        );
+      } catch (_) {
+        parsedCreatedAt = null;
+      }
+    }
+
     return UserModel(
-      id: json["id"],
-      name: json["name"],
-      email: json["email"],
-      createdAt: json["created_at"] != null ? DateTime.parse(json["created_at"]) : null,
+      id: int.parse(json["id"].toString()),
+      name: json["name"]?.toString() ?? "",
+      email: json["email"]?.toString() ?? "",
+      createdAt: parsedCreatedAt,
     );
   }
 

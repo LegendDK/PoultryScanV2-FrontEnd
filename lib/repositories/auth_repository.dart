@@ -13,6 +13,14 @@ class AuthRepository {
     );
   }
 
+  Future<Map<String, dynamic>> googleLogin({
+    required String idToken,
+  }) {
+    return _service.googleLogin(
+      idToken: idToken,
+    );
+  }
+
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,

@@ -7,6 +7,7 @@ import '../../models/app_notification.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/notification_provider.dart';
 import '../../providers/language_provider.dart';
+import '../../services/google_auth_service.dart';
 import '../../services/notification_service.dart';
 import '../main_navigation.dart';
 import 'forgot_password_screen.dart';
@@ -102,6 +103,115 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> loginWithGoogle() async {
+    if (loading) return;
+
+    setState(() {
+      loading = true;
+    });
+
+    final lp = context.read<LanguageProvider>();
+    final auth = context.read<AuthProvider>();
+    final googleAuthService = GoogleAuthService();
+
+    try {
+      final credential =
+      await googleAuthService.signInWithGoogle();
+
+      if (credential == null) {
+        if (mounted) {
+          setState(() {
+            loading = false;
+          });
+        }
+        return;
+      }
+
+      final firebaseUser = credential.user;
+
+      if (firebaseUser == null) {
+        throw Exception("Firebase user tidak ditemukan");
+      }
+
+      final idToken = await firebaseUser.getIdToken();
+
+      if (idToken == null) {
+        throw Exception("Firebase ID token tidak ditemukan");
+      }
+
+      final success = await auth.googleLogin(
+        idToken: idToken,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        loading = false;
+      });
+
+      if (success) {
+        await NotificationService.loginSuccess();
+
+        if (!mounted) return;
+
+        context.read<NotificationProvider>().addNotification(
+          AppNotification(
+            id: DateTime.now()
+                .millisecondsSinceEpoch
+                .toString(),
+            title: lp.translate(
+              "Selamat Datang! 👋",
+              "Welcome! 👋",
+            ),
+            description: lp.translate(
+              "Berhasil masuk dengan Google ke PoultryScan.",
+              "Successfully signed in to PoultryScan with Google.",
+            ),
+            createdAt: DateTime.now(),
+            type: NotificationType.update,
+          ),
+        );
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const MainNavigation(),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              lp.translate(
+                "Login dengan Google gagal",
+                "Google login failed",
+              ),
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      debugPrint("Google Login Error: $e");
+
+      if (!mounted) return;
+
+      setState(() {
+        loading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            lp.translate(
+              "Gagal masuk dengan Google",
+              "Failed to sign in with Google",
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
@@ -149,9 +259,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24),
                           child: SocialLogin(
-                            onGoogle: () {
-                              // nanti kita buat Google Login
-                            },
+                            onGoogle: loginWithGoogle,
                           ),
                         ).animate(delay: 400.ms).fade(),
 

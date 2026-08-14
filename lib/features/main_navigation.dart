@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_notification.dart';
+import '../providers/language_provider.dart';
+import '../providers/notification_provider.dart';
 import '../providers/weather_provider.dart';
 import '../providers/history_provider.dart';
 import '../providers/navigation_provider.dart';
@@ -35,6 +39,47 @@ class _MainNavigationState extends State<MainNavigation> {
       const StatisticsScreen(),
       const ProfileScreen(),
     ];
+
+    // Cek apakah perlu menambahkan notifikasi jam 9 pagi ke UI
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndAddDailyReminder();
+    });
+  }
+
+  Future<void> _checkAndAddDailyReminder() async {
+    final now = DateTime.now();
+    
+    // Jika sudah lewat jam 9 pagi
+    if (now.hour >= 9) {
+      final prefs = await SharedPreferences.getInstance();
+      final todayStr = "${now.year}-${now.month}-${now.day}";
+      final lastReminderKey = "last_daily_reminder_added";
+      
+      final lastDate = prefs.getString(lastReminderKey);
+      
+      // Jika belum ditambahkan hari ini
+      if (lastDate != todayStr) {
+        if (!mounted) return;
+        
+        final lp = context.read<LanguageProvider>();
+        final np = context.read<NotificationProvider>();
+        
+        np.addNotification(
+          AppNotification(
+            id: "daily_reminder_$todayStr",
+            title: lp.translate("Waktunya Cek Kesehatan! 🐔", "Time for Health Check! 🐔"),
+            description: lp.translate(
+              "Sudah jam 9 pagi, yuk lakukan scan kotoran rutin hari ini untuk menjaga kesehatan peternakan Anda.",
+              "It's 9 AM, let's do a routine dropping scan today to maintain your farm's health."
+            ),
+            createdAt: DateTime(now.year, now.month, now.day, 9, 0),
+            type: NotificationType.reminder,
+          ),
+        );
+        
+        await prefs.setString(lastReminderKey, todayStr);
+      }
+    }
   }
 
   @override

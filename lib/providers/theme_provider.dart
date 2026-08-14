@@ -17,6 +17,12 @@ class ThemeProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  void setLightMode() {
+    _isDarkMode = false;
+    _saveTheme();
+    notifyListeners();
+  }
+
   Future<void> _loadTheme() async {
     final prefs = await SharedPreferences.getInstance();
     _isDarkMode = prefs.getBool(_themeKey) ?? false;

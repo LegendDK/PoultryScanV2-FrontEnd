@@ -21,6 +21,23 @@ class AuthService {
     return response.data;
   }
 
+  Future<Map<String, dynamic>> googleLogin({
+    required String idToken,
+  }) async {
+    final Response response = await _api.dio.post(
+      "/google-login",
+      data: {
+        "id_token": idToken,
+      },
+    );
+
+    await _storage.saveToken(
+      response.data["data"]["token"],
+    );
+
+    return response.data;
+  }
+
   Future<Map<String, dynamic>> register({
     required String name,
     required String email,

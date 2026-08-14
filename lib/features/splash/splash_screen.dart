@@ -29,22 +29,45 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _initialize() async {
+    debugPrint("========== SPLASH START ==========");
+
     await Future.delayed(const Duration(seconds: 3));
-    if (!mounted) return;
-    final auth = context.read<AuthProvider>();
-    final logged = await auth.checkLogin();
+
     if (!mounted) return;
 
+    final auth = context.read<AuthProvider>();
+
+    debugPrint("SPLASH: checking login...");
+
+    final logged = await auth.checkLogin();
+
+    if (!mounted) return;
+
+    debugPrint("SPLASH: logged = $logged");
+    debugPrint("SPLASH: user = ${auth.user}");
+
     if (logged) {
+      debugPrint("SPLASH: USER LOGGED IN → MAIN NAVIGATION");
+
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const MainNavigation()),
+        MaterialPageRoute(
+          builder: (_) => const MainNavigation(),
+        ),
       );
+
       return;
     }
 
+    debugPrint("SPLASH: USER NOT LOGGED IN");
+
     final pending = await PendingAuthService.get();
+
+    if (!mounted) return;
+
     if (pending != null) {
+      debugPrint("SPLASH: pending OTP found");
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
@@ -54,26 +77,38 @@ class _SplashScreenState extends State<SplashScreen> {
           ),
         ),
       );
+
       return;
     }
 
     final onboarding = OnboardingService();
+
     final completed = await onboarding.isCompleted();
+
     if (!mounted) return;
 
+    debugPrint("SPLASH: onboarding completed = $completed");
+
     if (!completed) {
+      debugPrint("SPLASH: → ONBOARDING");
+
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => const OnboardingScreen(),
         ),
       );
+
       return;
     }
 
+    debugPrint("SPLASH: → LOGIN");
+
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const LoginScreen()),
+      MaterialPageRoute(
+        builder: (_) => const LoginScreen(),
+      ),
     );
   }
 

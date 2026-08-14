@@ -49,7 +49,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           // 3. Clear NotificationProvider data
           context.read<NotificationProvider>().clearAll();
           
-          // 4. Perform Auth logout and navigation reset
+          // 4. Reset theme to Light Mode
+          context.read<ThemeProvider>().setLightMode();
+          
+          // 5. Perform Auth logout and navigation reset
           await context.read<AuthProvider>().logout();
           context.read<NavigationProvider>().reset();
 

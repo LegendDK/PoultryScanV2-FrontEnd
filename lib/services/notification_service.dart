@@ -104,7 +104,7 @@ class NotificationService {
       color: color ?? const Color(0xff2E7D5A),
       styleInformation: BigTextStyleInformation(body, contentTitle: title),
       actions: actions,
-      icon: '@mipmap/ic_launcher', // Explicitly set icon
+      icon: '@mipmap/ic_launcher',
     );
 
     try {
@@ -129,22 +129,22 @@ class NotificationService {
     );
 
     try {
-      // FIXED: Corrected signature using NAMED arguments
       await _notification.zonedSchedule(
         id: 999,
         title: "Waktunya Cek Kesehatan! 🐔",
         body: "Sudah jam 9 pagi, yuk lakukan scan kotoran rutin hari ini.",
-        scheduledDate: _nextInstanceOfEightAM(),
+        scheduledDate: _nextInstanceOfNineAM(),
         notificationDetails: NotificationDetails(android: androidDetails),
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.time,
       );
+      debugPrint("🔔 Pengingat harian dijadwalkan setiap jam 09:00 WIB");
     } catch (e) {
       debugPrint("Error scheduling: $e");
     }
   }
 
-  static tz.TZDateTime _nextInstanceOfEightAM() {
+  static tz.TZDateTime _nextInstanceOfNineAM() {
     final tz.TZDateTime now = tz.TZDateTime.now(tz.local);
     tz.TZDateTime scheduledDate =
         tz.TZDateTime(tz.local, now.year, now.month, now.day, 9, 0, 0);
